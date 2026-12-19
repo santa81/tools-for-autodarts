@@ -247,8 +247,15 @@ function suggestionRules(slot: string): string[] {
   }
   if (suggestionColor) {
     rules.push(`
-      ${suggestion}, ${suggestion} * {
+      /* the site draws the route as gradient text, clipped to the glyphs
+         over a transparent colour, so the fill is what shows: colour, fill
+         and the text's own fill all take the one colour, its pseudo-elements
+         and any icon included */
+      ${suggestion}, ${suggestion} *, ${suggestion}::before, ${suggestion}::after, ${suggestion} *::before, ${suggestion} *::after {
         color: ${suggestionColor} !important;
+        -webkit-text-fill-color: ${suggestionColor} !important;
+        fill: ${suggestionColor} !important;
+        background-image: none !important;
       }
     `);
   }
