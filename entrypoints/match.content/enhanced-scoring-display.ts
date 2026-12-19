@@ -2,7 +2,7 @@ import type { IGameData } from "@/utils/game-data-storage";
 import type { IThrow } from "@/utils/websocket-helpers";
 
 import { addStyles, removeStyles } from "@/utils";
-import { SIZE_DEFAULT, SIZE_STEP, largestFitting, sizeOf } from "@/utils/enhanced-scoring-display";
+import { SIZE_DEFAULT, SIZE_STEP, SUGGESTION_SIZE_DEFAULT, largestFitting, sizeOf, suggestionColorOf, suggestionSizeOf } from "@/utils/enhanced-scoring-display";
 import { AutodartsToolsGameData } from "@/utils/game-data-storage";
 import { SELECTORS } from "@/utils/selectors";
 import { AutodartsToolsConfig } from "@/utils/storage";
@@ -22,7 +22,10 @@ import { AutodartsToolsConfig } from "@/utils/storage";
  *
  * Keyed on position means keyed on the slots that have a dart in them: the
  * remaining slots carry the site's checkout suggestion for the darts still to
- * come, and those are left exactly as the site draws them.
+ * come. Those keep the site's own look unless the settings give the
+ * suggestion a size or a colour of its own: a route in the site's green is
+ * hard to read from the oche, and keyed on the slots after the darts thrown,
+ * a colour of its own also tells it apart from them at a glance.
  *
  * Size draws all of it larger: every font by the same factor, and the bar
  * taller to hold it, as the cells are 72 px tall and the bar cuts off what
@@ -84,6 +87,11 @@ let wanted = SIZE_DEFAULT;
 let size = SIZE_DEFAULT;
 /** The darts of the turn last drawn. */
 let scored: Scored[] = [];
+/** How many darts of the turn last drawn were thrown: the slots after them hold the suggestion. */
+let thrown = 0;
+/** The suggestion's size in percent, and its colour, or empty for the site's own. */
+let suggestionSize = SUGGESTION_SIZE_DEFAULT;
+let suggestionColor = "";
 let barObserver: ResizeObserver | undefined;
 let observedBox: Element | undefined;
 let fitTimer: ReturnType<typeof setTimeout> | undefined;
@@ -107,6 +115,8 @@ export async function enhancedScoringDisplay() {
   stopFitting();
   wanted = sizeOf(config?.enhancedScoringDisplay?.size);
   size = wanted;
+  suggestionSize = suggestionSizeOf(config?.enhancedScoringDisplay?.suggestionSize);
+  suggestionColor = suggestionColorOf(config?.enhancedScoringDisplay?.suggestionColor);
   if (wanted > SIZE_DEFAULT) {
     barObserver = new ResizeObserver(fitSoon);
     window.addEventListener("resize", onResize);
@@ -134,6 +144,7 @@ function render(gameData: IGameData): void {
   // hold the site's checkout suggestion for the darts still to come — same
   // elements, different meaning — and restyling them shrank the site's own
   // suggestion to caption size.
+  thrown = turn?.throws?.length ?? 0;
   scored = ((turn?.throws ?? []) as IThrow[])
     .map((thrown, index) => ({ nth: index + 1, points: pointsOf(thrown.segment?.name ?? "") }))
     .filter((entry): entry is Scored => entry.points !== null);
@@ -210,7 +221,38 @@ function draw(at: number): void {
     }
   }
 
+  rules.push(...suggestionRules(slot));
+
   addStyles(rules.join("\n"), STYLE_ID);
+}
+
+/**
+ * The suggestion's own size and colour, on the slots after the darts thrown.
+ * The same `nth-child` key as the darts' rules, so it outranks the Colors
+ * feature's text colour on the bar. Scaled rather than resized, as the darts
+ * are, so the slots beside it stay where they are.
+ */
+function suggestionRules(slot: string): string[] {
+  if (thrown >= 3) return [];
+  const suggestion = `${slot}:nth-child(n+${thrown + 1})`;
+  const rules: string[] = [];
+
+  if (suggestionSize > SUGGESTION_SIZE_DEFAULT) {
+    rules.push(`
+      ${suggestion} {
+        transform: scale(${suggestionSize / 100});
+        font-weight: 800 !important;
+      }
+    `);
+  }
+  if (suggestionColor) {
+    rules.push(`
+      ${suggestion}, ${suggestion} * {
+        color: ${suggestionColor} !important;
+      }
+    `);
+  }
+  return rules;
 }
 
 /**
