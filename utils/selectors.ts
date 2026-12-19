@@ -824,9 +824,13 @@ export const SELECTORS = {
      */
     checkoutSuggestion: [ "main .text-checkout-suggestion" ],
     /** A chip of the route on the thrower's card: `h-8 rounded-lg bg-black-70 … text-xl`, in the card's `left-3` column. */
-    checkoutChip: [ "main div.left-3 > div:has(> .text-checkout-suggestion)" ],
-    /** The card's padded box that holds the chips' column, while it shows a route. */
-    checkoutChipsCard: [ "main div.relative:has(> div.left-3 .text-checkout-suggestion)" ],
+    checkoutChip: [ "main div[class*='bg-raspberry'] div.left-3 > div:has(> .text-checkout-suggestion)" ],
+    /**
+     * The card's padded box that holds the chips' column, while it shows a
+     * route. Both of these are the thrower's card only: the others show the
+     * route too, at a size their smaller cards have room for.
+     */
+    checkoutChipsCard: [ "main div[class*='bg-raspberry'] div.relative:has(> div.left-3 .text-checkout-suggestion)" ],
     /** The turn total, the slot after the three darts. */
     turnTotal: [ "main div.rounded-2xl > div.max-w-25" ],
 
