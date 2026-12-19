@@ -236,6 +236,7 @@ function suggestionRules(slot: string): string[] {
   const rules: string[] = [];
   const text = SELECTORS.match.checkoutSuggestion[0];
   const chip = SELECTORS.match.checkoutChip[0];
+  const chipColumnParent = SELECTORS.match.checkoutChipsCard[0];
   const open = thrown < 3 ? `${slot}:nth-child(n+${thrown + 1})` : "";
 
   if (suggestionSize > SUGGESTION_SIZE_DEFAULT) {
@@ -257,6 +258,12 @@ function suggestionRules(slot: string): string[] {
         font-size: ${+(1.25 * scale).toFixed(3)}rem !important;
         padding-inline: ${+(0.75 * scale).toFixed(3)}rem !important;
         font-weight: 800 !important;
+      }
+      /* the card centres its name and score over its whole width, the
+         chips' column laid over its left edge: room for the larger chips
+         moves them clear, "BULL" being the widest */
+      ${chipColumnParent} {
+        padding-left: ${+(1.25 + 5 * scale).toFixed(3)}rem !important;
       }
     `);
   }
