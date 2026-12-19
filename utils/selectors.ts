@@ -827,10 +827,11 @@ export const SELECTORS = {
     checkoutChip: [ "main div[class*='bg-raspberry'] div.left-3 > div:has(> .text-checkout-suggestion)" ],
     /**
      * The card's padded box that holds the chips' column, while it shows a
-     * route. Both of these are the thrower's card only: the others show the
+     * route, which may be the card that carries the gradient itself. Both of
+     * these are the thrower's card only: the others show the
      * route too, at a size their smaller cards have room for.
      */
-    checkoutChipsCard: [ "main div[class*='bg-raspberry'] div.relative:has(> div.left-3 .text-checkout-suggestion)" ],
+    checkoutChipsCard: [ "main div.relative:has(> div.left-3 .text-checkout-suggestion):is([class*='bg-raspberry'], [class*='bg-raspberry'] *)" ],
     /** The turn total, the slot after the three darts. */
     turnTotal: [ "main div.rounded-2xl > div.max-w-25" ],
 
