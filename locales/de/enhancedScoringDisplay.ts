@@ -14,11 +14,11 @@ export default {
   },
   suggestionSize: {
     title: "Größe des Vorschlags",
-    description: "Wie groß der Checkout-Vorschlag in der Punkteleiste ist, in Prozent: 100 ist die Größe der Seite. Größer wird er fett gezeichnet, damit du ihn vom Oche aus lesen kannst.",
+    description: "Wie groß der Checkout-Vorschlag ist, in der Punkteleiste und auf der Karte des Spielers am Oche, in Prozent: 100 ist die Größe der Seite. Größer wird er fett gezeichnet, damit du ihn vom Oche aus lesen kannst.",
   },
   suggestionColor: {
     title: "Farbe des Vorschlags",
-    description: "Die Farbe des Checkout-Vorschlags in der Punkteleiste. Mit einer eigenen Farbe unterscheidest du ihn auf einen Blick von den geworfenen Darts.",
+    description: "Die Farbe des Checkout-Vorschlags, in der Punkteleiste und auf der Karte. Mit einer eigenen Farbe unterscheidest du ihn auf einen Blick von den geworfenen Darts.",
     reset: "Zurück zur Farbe der Seite",
   },
   credit: "<i>Ursprünglich von @LeSiiN</i>",

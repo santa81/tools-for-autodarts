@@ -233,25 +233,40 @@ function draw(at: number): void {
  * are, so the slots beside it stay where they are.
  */
 function suggestionRules(slot: string): string[] {
-  if (thrown >= 3) return [];
-  const suggestion = `${slot}:nth-child(n+${thrown + 1})`;
   const rules: string[] = [];
+  const text = SELECTORS.match.checkoutSuggestion[0];
+  const chip = SELECTORS.match.checkoutChip[0];
+  const open = thrown < 3 ? `${slot}:nth-child(n+${thrown + 1})` : "";
 
   if (suggestionSize > SUGGESTION_SIZE_DEFAULT) {
+    const scale = suggestionSize / 100;
+    if (open) {
+      rules.push(`
+        ${open} {
+          transform: scale(${scale});
+          font-weight: 800 !important;
+        }
+      `);
+    }
+    // The chips on the card are laid out in a column, so they are resized
+    // rather than scaled, or they would run into each other: the site's
+    // 2 rem chip and 1.25 rem type, times the size.
     rules.push(`
-      ${suggestion} {
-        transform: scale(${suggestionSize / 100});
+      ${chip} {
+        height: ${+(2 * scale).toFixed(3)}rem !important;
+        font-size: ${+(1.25 * scale).toFixed(3)}rem !important;
+        padding-inline: ${+(0.75 * scale).toFixed(3)}rem !important;
         font-weight: 800 !important;
       }
     `);
   }
   if (suggestionColor) {
+    /* the site draws the route as gradient text, clipped to the glyphs over a
+       transparent colour, so the text's own fill is what shows */
+    const targets = [ text, `${text} *` ];
+    if (open) targets.push(open, `${open} *`, `${open}::before`, `${open}::after`, `${open} *::before`, `${open} *::after`);
     rules.push(`
-      /* the site draws the route as gradient text, clipped to the glyphs
-         over a transparent colour, so the fill is what shows: colour, fill
-         and the text's own fill all take the one colour, its pseudo-elements
-         and any icon included */
-      ${suggestion}, ${suggestion} *, ${suggestion}::before, ${suggestion}::after, ${suggestion} *::before, ${suggestion} *::after {
+      ${targets.join(", ")} {
         color: ${suggestionColor} !important;
         -webkit-text-fill-color: ${suggestionColor} !important;
         fill: ${suggestionColor} !important;

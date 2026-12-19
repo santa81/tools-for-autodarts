@@ -14,11 +14,11 @@ export default {
   },
   suggestionSize: {
     title: "Grootte van de suggestie",
-    description: "Hoe groot de checkout-suggestie in de scorebalk is, in procent: 100 is de grootte van de site. Groter wordt ze vet getekend, zodat je ze vanaf de werplijn kunt lezen.",
+    description: "Hoe groot de checkout-suggestie is, in de scorebalk en op de kaart van de speler aan de werplijn, in procent: 100 is de grootte van de site. Groter wordt ze vet getekend, zodat je ze vanaf de werplijn kunt lezen.",
   },
   suggestionColor: {
     title: "Kleur van de suggestie",
-    description: "De kleur van de checkout-suggestie in de scorebalk. Met een eigen kleur onderscheid je ze in één oogopslag van de gegooide darts.",
+    description: "De kleur van de checkout-suggestie, in de scorebalk en op de kaart. Met een eigen kleur onderscheid je ze in één oogopslag van de gegooide darts.",
     reset: "Terug naar de kleur van de site",
   },
   credit: "<i>Oorspronkelijk van @LeSiiN</i>",

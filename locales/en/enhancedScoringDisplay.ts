@@ -17,11 +17,11 @@ export default {
   },
   suggestionSize: {
     title: "Suggestion size",
-    description: "How large the checkout suggestion in the score bar is, in percent: 100 is the site's own size. Larger sizes are drawn in bold, to read from the oche.",
+    description: "How large the checkout suggestion is, in the score bar and on the card of the player at the oche, in percent: 100 is the site's own size. Larger sizes are drawn in bold, to read from the oche.",
   },
   suggestionColor: {
     title: "Suggestion colour",
-    description: "The colour of the checkout suggestion in the score bar. A colour of its own tells it apart from the darts thrown at a glance.",
+    description: "The colour of the checkout suggestion, in the score bar and on the card. A colour of its own tells it apart from the darts thrown at a glance.",
     reset: "Back to the site's colour",
   },
   /** The credit beside the toggle, in italics. The handle is the author's, so it stays. */

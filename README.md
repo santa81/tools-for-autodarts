@@ -244,7 +244,7 @@ The texts are in [`locales/`](locales): English in `locales/en`, German in `loca
 - **Enhanced Scoring Display**: Improves dart throw visuals with larger numbers and scoring notation
   - Shows dart notation (S/D/T, BULL) beneath point values, with the whole cell scaled up so a thrown dart reads from the oche
   - Only touches darts you have actually thrown — autodarts' checkout suggestion for the darts still to come keeps its own look unless you give it one
-  - **Suggestion size**: 100 % to 200 % for the checkout suggestion in the score bar, drawn in bold above 100 %
+  - **Suggestion size**: 100 % to 200 % for the checkout suggestion in the score bar and the chips on the thrower's card, drawn in bold above 100 %
   - **Suggestion colour**: a colour of its own for the checkout suggestion, so it reads from the oche and stands apart from the darts thrown; reset it to keep autodarts' green
   - **Size**: 100 % to 220 % for the points, the notation and the visit's total (100 % is the standard size); the score bar grows taller with them, and Darts Zoom's close-ups move down with it
   - Where the score bar has no room for the size, in a smaller window or with Darts Zoom's close-ups on the screen, it draws the largest size that keeps a word's space between the values, and 100 % where none does; making the window larger gives the size back
