@@ -260,10 +260,12 @@ function suggestionRules(slot: string): string[] {
         font-weight: 800 !important;
       }
       /* the card centres its name and score over its whole width, the
-         chips' column laid over its left edge: room for the larger chips
-         moves them clear, "BULL" being the widest */
-      ${chipColumnParent} {
-        padding-left: ${+(1.25 + 5 * scale).toFixed(3)}rem !important;
+         chips' column laid over its left edge: a margin on the name and
+         score moves them clear of the larger chips. Not padding on the box
+         itself: that is the container the site measures to show the chips
+         at all (@[340px]), and they vanished */
+      ${chipColumnParent} > div.flex-1 {
+        margin-left: ${+(3 * scale).toFixed(3)}rem !important;
       }
     `);
   }
