@@ -38,6 +38,10 @@ export default {
     title: "Een lopend effect niet opnieuw starten",
     description: "Een effect dat al actief is, wordt niet nog eens verzonden, zodat de verlichting niet opnieuw begint.",
   },
+  brightness: {
+    title: "Helderheid tijdens het spel",
+    description: "Eén helderheid voor elk effect, zodat het licht op het board van effect tot effect niet lichter of donkerder wordt: een lichtwissel kan er voor de camera's van het board uitzien als het uittrekken van de darts. Gaat mee met elk JSON API- en preset-effect; een URL-effect blijft zoals je het hebt ingetypt.",
+  },
   keepTurnEffect: {
     title: "Het effect van de speler tussen de darts vasthouden",
     description: "Een dart zonder eigen effect haalt het effect terug waarmee de beurt begon, zoals dat van de speler, in plaats van gameon.",

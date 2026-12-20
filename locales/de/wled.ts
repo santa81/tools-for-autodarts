@@ -38,6 +38,10 @@ export default {
     title: "Laufenden Effekt nicht neu starten",
     description: "Ein Effekt, der schon läuft, wird nicht noch einmal gesendet, damit die Lichter nicht von vorn beginnen.",
   },
+  brightness: {
+    title: "Helligkeit im Spiel",
+    description: "Eine Helligkeit für jeden Effekt, damit das Licht am Board von Effekt zu Effekt nicht heller oder dunkler wird: Ein Lichtwechsel kann für die Kameras des Boards wie ein Takeout aussehen. Geht mit jedem JSON-API- und Preset-Effekt mit; ein URL-Effekt bleibt, wie du ihn eingetippt hast.",
+  },
   keepTurnEffect: {
     title: "Effekt des Spielers zwischen den Darts halten",
     description: "Ein Dart ohne eigenen Effekt holt den Effekt zurück, mit dem die Aufnahme begann, etwa den des Spielers, statt gameon.",

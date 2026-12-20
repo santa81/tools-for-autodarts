@@ -355,6 +355,12 @@ export interface IConfig {
     activeSet?: string;
     /** The user's WLED as typed in *Your WLED*; absent until typed. Effects keep their own addresses. */
     device?: string;
+    /**
+     * *Brightness in the game*: one brightness, in percent, sent with every
+     * JSON API and preset effect (utils/wled-request.ts). Absent leaves each
+     * effect's own, as before there was the option.
+     */
+    brightness?: number;
   };
   gotcha: {
     enabled: boolean;

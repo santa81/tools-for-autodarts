@@ -59,6 +59,10 @@ export default {
     title: "Don't restart a running effect",
     description: "An effect that is already showing isn't sent again, so the lights don't start over.",
   },
+  brightness: {
+    title: "Brightness in the game",
+    description: "One brightness for every effect, so the light on the board doesn't get brighter or darker from effect to effect: a change of light can read to the board's cameras as a takeout. Sent with every JSON API and preset effect; a URL effect stays as typed.",
+  },
   keepTurnEffect: {
     title: "Keep the player's effect between darts",
     description: "A dart that sets off no effect of its own brings back the effect the turn started with, such as the player's own, instead of gameon.",

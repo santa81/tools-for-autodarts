@@ -80,22 +80,50 @@ function jsonString(value: string): string {
   return JSON.stringify(value).slice(1, -1);
 }
 
+/** WLED's brightness, 1 to 255, for `percent` of the full: undefined for none, or one out of 1 to 100. */
+export function wledBrightness(percent: unknown): number | undefined {
+  if (typeof percent !== "number" || !Number.isFinite(percent) || percent < 1 || percent > 100) return undefined;
+  return Math.max(1, Math.round(percent * 2.55));
+}
+
+/**
+ * A JSON API body with the brightness `bri` set, over any the effect has.
+ * A body that isn't a JSON object, such as an array of states, goes as it is.
+ */
+function withBrightness(body: string, bri: number): string {
+  try {
+    const state = JSON.parse(body);
+    if (!state || typeof state !== "object" || Array.isArray(state)) return body;
+    return JSON.stringify({ ...state, bri });
+  } catch {
+    return body;
+  }
+}
+
 /**
  * What `effect` sends, with `player` in its placeholders: in a JSON API
  * effect's JSON, escaped for a JSON string, and in a URL effect's link,
  * URI-encoded. A preset effect has none.
+ *
+ * `brightnessPercent`, the settings' *Brightness in the game*, puts one
+ * brightness on every JSON API and preset effect, so that the light on the
+ * board stays as bright from effect to effect: a change of brightness reads to
+ * the board's cameras as a takeout. A URL effect is the user's own link and is
+ * sent as typed.
  */
-export function wledRequest(effect: IWled, player: string): WledRequest {
+export function wledRequest(effect: IWled, player: string, brightnessPercent?: number): WledRequest {
+  const bri = wledBrightness(brightnessPercent);
   const method = effect.type === WledType.URL ? "GET" : "POST";
   let url = effect.url;
   let body: string | undefined;
   if (effect.type === WledType.PRESET) {
     const address = effect.url.startsWith("http") ? effect.url : `http://${effect.url}`;
-    url = `${address}${address.endsWith("/") ? "" : "/"}win/PL=${effect.preset}`;
+    url = `${address}${address.endsWith("/") ? "" : "/"}win/PL=${effect.preset}${bri ? `&A=${bri}` : ""}`;
   } else if (effect.type === WledType.URL) {
     url = fillPlaceholders(effect.url, player, encodeURIComponent);
   } else if (effect.type === WledType.API) {
     body = effect.json_api && fillPlaceholders(effect.json_api, player, jsonString);
+    if (body && bri) body = withBrightness(body, bri);
   }
 
   return {

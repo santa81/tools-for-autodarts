@@ -221,6 +221,27 @@
           >
             <AppToggle @update:model-value="config.wledFx.keepTurnEffect = $event" :model-value="config.wledFx.keepTurnEffect ?? false" size="sm" />
           </OptionRow>
+          <OptionRow
+            :description="t('wled.brightness.description')"
+            :title="t('wled.brightness.title')"
+          >
+            <div class="flex items-center gap-3">
+              <AppNumberInput
+                v-if="config.wledFx.brightness !== undefined"
+                v-model="config.wledFx.brightness"
+                :label="t('wled.brightness.title')"
+                :max="100"
+                :min="1"
+                :step="5"
+                unit="%"
+              />
+              <AppToggle
+                @update:model-value="config.wledFx.brightness = $event ? BRIGHTNESS_START : undefined"
+                :model-value="config.wledFx.brightness !== undefined"
+                size="sm"
+              />
+            </div>
+          </OptionRow>
           <OptionRow :description="t('wled.gameModes.description')" :title="t('gameModes.title')">
             <GameModesField v-model="config.wledFx.disabledGameModes" :intro="t('wled.gameModes.intro')" feature="wledFx" />
           </OptionRow>
@@ -544,6 +565,9 @@ const TYPE_ICONS: Record<WledType, string> = {
   [WledType.URL]: "icon-[material-symbols--link-rounded]",
   [WledType.API]: "icon-[material-symbols--data-object-rounded]",
 };
+
+/** Where *Brightness in the game* starts when it is switched on: dim enough for most boards' cameras to take no notice. */
+const BRIGHTNESS_START = 40;
 
 /** The prefix of the ids AppTabs gives its tabs (`<prefix>-tab-<index>`) and points them at (`<prefix>-panel-<index>`). */
 const TAB_ID_PREFIX = "wled";
@@ -1050,7 +1074,7 @@ async function testDraft() {
  * permission. Its `{player}` is the account signed in, as on their own turn, or "Player" signed out.
  */
 async function tryAndTell(effect: IWled) {
-  const outcome = await tryEffect(effect, tokenAccount(await getAuthToken())?.name ?? t("wled.samplePlayer"));
+  const outcome = await tryEffect(effect, tokenAccount(await getAuthToken())?.name ?? t("wled.samplePlayer"), config.value?.wledFx.brightness);
   if (outcome.ok) return;
   if (await localNetworkPermission() === "denied") showNotification(t("wled.notifications.notSentBlocked"), "error");
   else showNotification(t("wled.notifications.notSent"), "error");
