@@ -61,7 +61,7 @@ export default {
   },
   brightness: {
     title: "Brightness in the game",
-    description: "One brightness for every effect, so the light on the board doesn't get brighter or darker from effect to effect: a change of light can read to the board's cameras as a takeout. Sent with every JSON API and preset effect; a URL effect stays as typed.",
+    description: "The brightness of every effect that has none of its own, so the light on the board stays the same from effect to effect: a change of light can read to the board's cameras as a takeout. An effect's dialog can set another one, for a win say; a URL effect stays as typed.",
   },
   keepTurnEffect: {
     title: "Keep the player's effect between darts",
@@ -160,6 +160,8 @@ export default {
      * next effect takes over (dialog.length). `n` is its seconds, written as in English (3.1).
      */
     length: "at least {n} s",
+    /** After those, for an effect with a brightness of its own (dialog.brightness): `n` is its percent. */
+    brightness: "Brightness {n} %",
   },
   /** The Add menu and, for the same two labels, the empty list's buttons. */
   add: {
@@ -257,6 +259,13 @@ export default {
      */
     length: "Plays at least",
     lengthHint: "0 lets the next effect start at once. Otherwise the next one waits until this one has played this long, such as one run of its animation.",
+    /**
+     * The field after the length, in percent: the effect's own brightness, in place of the Options' one
+     * (brightness.title). The second hint shows while that one is switched off.
+     */
+    brightness: "Brightness",
+    brightnessHint: "0 takes the brightness set under Options, now {n} %.",
+    brightnessHintOff: "0 sends none, so the light stays as bright as the effect before. For a fixed one, switch on Brightness in the game under Options.",
   },
   /** The four kinds of effect: the options of the type picker, and a line under it for the one picked. */
   type: {
@@ -287,7 +296,7 @@ export default {
   /**
    * A Colour & effect's fields (components/Settings/Wled/LookFields.vue). The effects and palettes are the WLED's own,
    * shown by the names it gives them, in English, as in WLED; these are Tools' words around them. There is no
-   * brightness: WLED's is one for every effect, so a darker colour dims a look.
+   * brightness among them: it is a field of the dialog (dialog.brightness), for presets too.
    */
   look: {
     effect: "Effect",

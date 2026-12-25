@@ -356,9 +356,10 @@ export interface IConfig {
     /** The user's WLED as typed in *Your WLED*; absent until typed. Effects keep their own addresses. */
     device?: string;
     /**
-     * *Brightness in the game*: one brightness, in percent, sent with every
-     * JSON API and preset effect (utils/wled-request.ts). Absent leaves each
-     * effect's own, as before there was the option.
+     * *Brightness in the game*: the brightness, in percent, sent with every
+     * JSON API and preset effect that has none of its own
+     * (utils/wled-request.ts). Absent sends none with those, as before there
+     * was the option.
      */
     brightness?: number;
   };
@@ -587,6 +588,8 @@ export interface IWled {
    * effect, the resting effect) it holds nothing. Absent or 0 holds nothing: the next effect takes over at once, as before.
    */
   length?: number;
+  /** The effect's own brightness, in percent (1–100), sent in place of `wledFx.brightness`; absent takes that one. A URL effect has none. */
+  brightness?: number;
   /** The settings of a *Colour & effect*, so its dialog opens on them again. `json_api` is the state sent, which 3.4.0 sends unchanged. */
   look?: IWledLook;
 }

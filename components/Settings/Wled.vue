@@ -396,6 +396,16 @@
               {{ t("wled.dialog.lengthHint") }}
             </p>
           </div>
+          <!-- A link is sent as typed, so it has no brightness of its own. -->
+          <div v-if="newEffect.kind !== WledType.URL">
+            <p class="adt-field-label">
+              {{ t("wled.dialog.brightness") }}
+            </p>
+            <AppNumberInput v-model="newEffect.brightness" :label="t('wled.dialog.brightness')" :max="100" :min="0" :step="5" unit="%" />
+            <p class="adt-field-hint">
+              {{ config?.wledFx.brightness === undefined ? t("wled.dialog.brightnessHintOff") : t("wled.dialog.brightnessHint", { n: config.wledFx.brightness }) }}
+            </p>
+          </div>
         </div>
       </div>
 
@@ -525,6 +535,7 @@ import { wledDevices } from "@/utils/wled-device";
 import { effectDraftOf, newEffectDraft, rgbToHex, savedEffect, switchedEffectDraft } from "@/utils/wled-dialog";
 import { MAX_DURATION_S, durationMs } from "@/utils/wled-duration";
 import { MAX_LENGTH_S, lengthMs } from "@/utils/wled-hold";
+import { wledBrightness } from "@/utils/wled-request";
 import { lookOf } from "@/utils/wled-look";
 import { RESTING_TRIGGER, hasRestingLight, triggerList } from "@/utils/wled-moments";
 import { loadPackIndex } from "@/utils/wled-pack-catalog";
@@ -798,11 +809,12 @@ watchDebounced(() => [ newEffect.value.kind, newEffect.value.url, newEffect.valu
   draftTarget.value = draftPreview(newEffect.value);
 }, { debounce: 400 });
 
-/** A row's line: what the effect plays, then how long for when it has a duration, and how long at least when it has a length. */
+/** A row's line: what the effect plays, then how long for when it has a duration, how long at least when it has a length, and its own brightness. */
 function describe(effect: IWled, look: IWledLook | undefined): string {
   const parts = [ played(effect, look) ];
   if (durationMs(effect) > 0) parts.push(t("wled.list.duration", { n: effect.duration ?? 0 }));
   if (lengthMs(effect) > 0) parts.push(t("wled.list.length", { n: effect.length ?? 0 }));
+  if (effect.type !== WledType.URL && wledBrightness(effect.brightness)) parts.push(t("wled.list.brightness", { n: effect.brightness ?? 0 }));
   return parts.join(" · ");
 }
 
@@ -1120,7 +1132,7 @@ async function saveEffect() {
     }
   }
 
-  // An edited effect keeps its switch; its duration, length and look are the dialog's fields.
+  // An edited effect keeps its switch; its duration, length, brightness and look are the dialog's fields.
   const editing = isEditMode.value && editingIndex.value !== null ? effects.value[editingIndex.value] : undefined;
   const effect = savedEffect(draft, { triggers: effectTriggers.value, enabled: editing?.enabled ?? true });
 

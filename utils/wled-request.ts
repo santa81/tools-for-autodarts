@@ -105,14 +105,15 @@ function withBrightness(body: string, bri: number): string {
  * effect's JSON, escaped for a JSON string, and in a URL effect's link,
  * URI-encoded. A preset effect has none.
  *
- * `brightnessPercent`, the settings' *Brightness in the game*, puts one
- * brightness on every JSON API and preset effect, so that the light on the
- * board stays as bright from effect to effect: a change of brightness reads to
- * the board's cameras as a takeout. A URL effect is the user's own link and is
- * sent as typed.
+ * A JSON API or preset effect goes with its own brightness, and one that has
+ * none with `brightnessPercent`, the settings' *Brightness in the game*, so
+ * that the light on the board stays as bright from dart to dart while a win may
+ * shine: a change of brightness can read to the board's cameras as a takeout.
+ * With neither, none is sent. A URL effect is the user's own link and is sent
+ * as typed.
  */
 export function wledRequest(effect: IWled, player: string, brightnessPercent?: number): WledRequest {
-  const bri = wledBrightness(brightnessPercent);
+  const bri = wledBrightness(effect.brightness) ?? wledBrightness(brightnessPercent);
   const method = effect.type === WledType.URL ? "GET" : "POST";
   let url = effect.url;
   let body: string | undefined;

@@ -40,7 +40,7 @@ export default {
   },
   brightness: {
     title: "Helligkeit im Spiel",
-    description: "Eine Helligkeit für jeden Effekt, damit das Licht am Board von Effekt zu Effekt nicht heller oder dunkler wird: Ein Lichtwechsel kann für die Kameras des Boards wie ein Takeout aussehen. Geht mit jedem JSON-API- und Preset-Effekt mit; ein URL-Effekt bleibt, wie du ihn eingetippt hast.",
+    description: "Die Helligkeit für jeden Effekt, der keine eigene hat, damit das Licht am Board von Effekt zu Effekt gleich bleibt: Ein Lichtwechsel kann für die Kameras des Boards wie ein Takeout aussehen. Im Dialog eines Effekts kannst du eine andere einstellen, etwa für einen Sieg; ein URL-Effekt bleibt, wie du ihn eingetippt hast.",
   },
   keepTurnEffect: {
     title: "Effekt des Spielers zwischen den Darts halten",
@@ -115,6 +115,7 @@ export default {
     duration: "{n} s",
     // As the dialog's field says it (dialog.length: Läuft mindestens).
     length: "mindestens {n} s",
+    brightness: "Helligkeit {n} %",
   },
   add: {
     packs: {
@@ -194,6 +195,9 @@ export default {
     // An animation runs (läuft), as the Dauer's hint says the effect does; a run of it is a Durchlauf.
     length: "Läuft mindestens",
     lengthHint: "Bei 0 startet der nächste Effekt sofort. Sonst wartet er, bis dieser so lange gelaufen ist, etwa einen Durchlauf seiner Animation.",
+    brightness: "Helligkeit",
+    brightnessHint: "Bei 0 gilt die Helligkeit aus den Optionen, zurzeit {n} %.",
+    brightnessHintOff: "Bei 0 wird keine gesendet, das Licht bleibt also so hell wie beim Effekt davor. Für eine feste schalte unter Optionen „Helligkeit im Spiel“ ein.",
   },
   type: {
     options: {
