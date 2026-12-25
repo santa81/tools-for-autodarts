@@ -1,3 +1,4 @@
+import { ANY_DART } from "./patterns";
 import { TriggerCategory } from "./types";
 
 import type { IMatch, IThrow } from "@/utils/websocket-helpers";
@@ -47,6 +48,16 @@ const TARGET_GAMES: readonly string[] = [ GameMode.ATC, GameMode.RTW, GameMode.S
 
 const WORDS: Record<string, string> = { s: "single", d: "double", t: "triple" };
 
+/** A miss the board saw, beside a number: `m17`. The keypad's is only `miss`. */
+const MISS_BESIDE = /^m\d{1,2}$/;
+
+/**
+ * How much less a dart counts than the next one, when a correction changed
+ * several: WLED and Animations, which show one thing, show the last of them.
+ * Far too little to outweigh anything else.
+ */
+const DART_ORDER_STEP = 1 / 1000;
+
 export function deriveTriggers(input: DeriveInput): IGameTrigger[] {
   const { state: match, events, source } = input;
   const out: IGameTrigger[] = [];
@@ -87,7 +98,8 @@ export function deriveTriggers(input: DeriveInput): IGameTrigger[] {
   let newVisit: boolean;
   /** Somebody else is up, or the leg begins: their name. A solo game names its player once a leg. */
   let playerUp: boolean;
-  let newDart: boolean;
+  /** The darts to call, by their index in the visit: the one just thrown, and any that a correction changed. */
+  let darts: number[];
 
   if (source === "init") {
     // A feature starting mid-game calls nothing it has missed: only a game
@@ -96,7 +108,7 @@ export function deriveTriggers(input: DeriveInput): IGameTrigger[] {
     gameStart = true;
     newVisit = true;
     playerUp = true;
-    newDart = false;
+    darts = [];
   } else {
     // The site sends `game_on` from the second leg on; the first is a state
     // at round one with nothing thrown, of a leg (or a game, after the
@@ -110,10 +122,14 @@ export function deriveTriggers(input: DeriveInput): IGameTrigger[] {
 
     const prevThrows = sameVisit ? prevTurn?.throws ?? [] : [];
     const added = sameVisit ? throws.length > prevThrows.length : throws.length > 0 && (!!prev || has("throw"));
-    // A correction rewrites a dart in place, so the visit is called again as it now stands.
-    const corrected = sameVisit && throws.length > 0 && throws.length === prevThrows.length
-      && throws.some((dart, index) => dart.segment?.name !== prevThrows[index]?.segment?.name);
-    newDart = added || corrected;
+    // A correction rewrites darts in place: one, or several at once with
+    // autodarts' own. No event names them, so they are told from the state
+    // before. The visit may be shorter for it, as it ends with the dart that
+    // now busts or wins. A dart taken back leaves those before it as they were,
+    // so it calls nothing.
+    const corrected = [ ...throws.keys() ].filter(index =>
+      index < prevThrows.length && throws[index].segment?.name !== prevThrows[index].segment?.name);
+    darts = added ? [ ...corrected, throws.length - 1 ] : corrected;
   }
 
   const seat = match.players?.[match.player];
@@ -146,7 +162,7 @@ export function deriveTriggers(input: DeriveInput): IGameTrigger[] {
   }
 
   // WLED lights the number a practice game is on, for a new visit as for a dart.
-  if (newVisit || newDart) {
+  if (newVisit || darts.length) {
     const target = targetTrigger(match);
     if (target) out.push(target);
   }
@@ -178,10 +194,16 @@ export function deriveTriggers(input: DeriveInput): IGameTrigger[] {
     out.push({ trigger: "gameshot", category: TriggerCategory.OUTCOME, level: "GAMESHOT", bonus: 0, ...once });
   }
 
-  if (!newDart) return out;
+  if (!darts.length) return out;
 
-  const dart = throws[throws.length - 1];
-  out.push(...dartTriggers(dart));
+  // A win or a bust comes from the visit's last dart, whichever was corrected.
+  if (win || turn.busted) darts = [ throws.length - 1 ];
+  darts.forEach((index, i) => {
+    const less = (darts.length - 1 - i) * DART_ORDER_STEP;
+    for (const trigger of [ ...dartTriggers(throws[index]), ...placedTriggers(throws[index], index + 1) ]) {
+      out.push({ ...trigger, dart: index + 1, bonus: trigger.bonus - less });
+    }
+  });
 
   if (isBot) {
     out.push({ trigger: "bot_throw", category: TriggerCategory.THROWER, level: "THROW", bonus: 0 });
@@ -190,7 +212,8 @@ export function deriveTriggers(input: DeriveInput): IGameTrigger[] {
   }
 
   if (match.variant === GameMode.CRICKET) {
-    out.push({ trigger: cricketHit(match, prev, dart) ? "cricket_hit" : "cricket_miss", category: TriggerCategory.VARIANT, level: "VARIANT", bonus: 0 });
+    const hit = darts.some(index => cricketHit(match, prev, throws[index]));
+    out.push({ trigger: hit ? "cricket_hit" : "cricket_miss", category: TriggerCategory.VARIANT, level: "VARIANT", bonus: 0 });
   } else if (match.variant === GameMode.GOTCHA && gotchaHit(match, prev)) {
     out.push({ trigger: "gotcha", category: TriggerCategory.VARIANT, level: "VARIANT", bonus: 0 });
   }
@@ -203,11 +226,12 @@ export function deriveTriggers(input: DeriveInput): IGameTrigger[] {
     out.push({ trigger: "busted", category: TriggerCategory.OUTCOME, level: "BUSTED", bonus: 0 });
     // A checkout Teams' partner rule takes back has a call of its own.
     if (match.adtTeams?.bust) out.push({ trigger: "partner_rule", category: TriggerCategory.OUTCOME, level: "BUSTED", bonus: 5 });
-  } else if (win) {
-    // The winning visit, for `gameshot+t20_t15_d20`: however many darts it
-    // took, but at least two, since one is the winning dart's own trigger.
+  } else if (win || throws.length < 3) {
+    // The winning visit, for `gameshot+t20_t15_d20`, however many darts it
+    // took, and the first two of any other, for `s20_s20`. But at least two,
+    // since one is that dart's own trigger.
     if (throws.length >= 2) out.push(...comboTriggers(throws));
-  } else if (throws.length >= 3) {
+  } else {
     if (match.variant === GameMode.CRICKET) {
       // Cricket's points count only on closed numbers, so its visit totals mean
       // little; the Caller calls the running score instead, when it moved, which
@@ -242,29 +266,33 @@ function isLuckyNumber(match: IMatch, points: number): boolean {
 }
 
 /**
- * A visit's darts together, `t20_t20_t20`, and what stands in for them.
+ * A visit's darts together, `t20_t20_t20`, or its first two, `s20_s20`, and
+ * what stands in for them.
  *
  * - The single bull is `s25` here, with nothing standing in for it: two numbers
  *   are a range of totals (`20_25`). Combinations saved with `25` are carried
  *   over to `s25` (renameTrigger in utils/config-renames.ts).
- * - `miss` stands for any missed dart in its place: `s20_miss_d20` for
- *   `s20_m5_d20`. The more darts a stand-in leaves open, the less it counts,
- *   so the exact combination always wins ("missWildcard").
+ * - `miss` stands for any missed dart in its place, `s20_miss_d20` for
+ *   `s20_m5_d20`, and `%` for any dart at all: `%_%_d20`. The more a stand-in
+ *   leaves open, the less it counts, so the exact combination always wins, and
+ *   however many misses before a single `%` ("wildcard").
  */
 export function comboTriggers(throws: readonly IThrow[]): IGameTrigger[] {
-  const combo = (bonus: number, trigger: string, fallback?: IGameTrigger["fallback"]): IGameTrigger =>
-    ({ trigger, category: TriggerCategory.COMBO, level: "COMBINED_THROWS", bonus, ...(fallback && { fallback }) });
-
-  const darts = throws.map(item => (dartTriggers(item)[0]?.trigger as string | undefined) ?? "");
-  const out = [ combo(0, darts.join("_")) ];
-
-  const misses = darts.flatMap((dart, index) => (/^m\d{1,2}$/.test(dart) ? [ index ] : []));
-  for (let mask = 1; mask < 1 << misses.length; mask++) {
-    const open = misses.filter((_, bit) => mask & (1 << bit));
-    const parts = darts.map((dart, index) => (open.includes(index) ? "miss" : dart));
-    out.push(combo(-0.2 * open.length, parts.join("_"), "missWildcard"));
+  // Every way to write the visit: each dart as itself, as `miss` if it missed, or as `%`.
+  let written = [ { darts: [] as string[], misses: 0, any: 0 } ];
+  for (const dart of throws.map(dartName)) {
+    written = written.flatMap(({ darts, misses, any }) => [
+      { darts: [ ...darts, dart ], misses, any },
+      ...(MISS_BESIDE.test(dart) ? [ { darts: [ ...darts, "miss" ], misses: misses + 1, any } ] : []),
+      { darts: [ ...darts, ANY_DART ], misses, any: any + 1 },
+    ]);
   }
-  return out;
+  return written.map(({ darts, misses, any }): IGameTrigger => ({
+    trigger: darts.join("_"),
+    category: TriggerCategory.COMBO,
+    level: "COMBINED_THROWS",
+    ...(misses || any ? { bonus: -0.2 * misses - 0.7 * any, fallback: "wildcard" } : { bonus: 0 }),
+  }));
 }
 
 /** The number a practice game (ATC, RTW, Shanghai, Bob's 27) is on, as `target<N>`. */
@@ -300,24 +328,32 @@ export function spellings(name: string): string[] {
 }
 
 /**
+ * A dart as the triggers name it: the site's own name, in lower case. But the
+ * site names the outer bull "25", the same string a 25-point visit fires, so it
+ * is `s25` here. A miss is "M17" beside a number, or "Miss" from the keypad.
+ */
+function dartName(dart: IThrow | undefined): string {
+  const name = (dart?.segment?.name ?? "").toLowerCase();
+  return name === "25" ? "s25" : name;
+}
+
+/**
  * A dart's triggers: its own name, and what stands in for it in a library
  * without a sound for it.
  *
- * Autodarts names the outer bull "25", the same string a 25-point visit fires,
- * so it is `s25` here. `25` stands in for it ("bullNumber"), as it did before
+ * `25` stands in for the single bull, `s25` ("bullNumber"), as it did before
  * the processor: libraries set up before `s25` have the single bull on `25`, and
- * so does every predefined caller set. A miss is "M17" beside a number, or
- * "Miss" from the keypad.
+ * so does every predefined caller set.
  */
 export function dartTriggers(dart: IThrow | undefined): IGameTrigger[] {
-  const name = (dart?.segment?.name ?? "").toLowerCase();
+  const name = dartName(dart);
   if (!name) return [];
   const own = (trigger: string | readonly string[], bonus = 0, fallback?: IGameTrigger["fallback"]): IGameTrigger =>
     ({ trigger, category: TriggerCategory.THROW, level: "INDIVIDUAL_THROW", bonus, ...(fallback && { fallback }) });
 
-  if (name === "25") return [ own("s25"), own("25", -2, "bullNumber") ];
+  if (name === "s25") return [ own(name), own("25", -2, "bullNumber") ];
   if (name === "miss") return [ own(name), own("outside", -3, "outside") ];
-  if (/^m\d{1,2}$/.test(name)) return [ own(name), own("miss", -2, "outside"), own("outside", -3, "outside") ];
+  if (MISS_BESIDE.test(name)) return [ own(name), own("miss", -2, "outside"), own("outside", -3, "outside") ];
 
   const field = name.match(/^([sdt])(\d{1,2})$/);
   if (field) {
@@ -330,6 +366,20 @@ export function dartTriggers(dart: IThrow | undefined): IGameTrigger[] {
   }
 
   return [ own(name) ];
+}
+
+/**
+ * The same dart as the first, second or third of the visit: `t20_1`, and
+ * `miss_3` for any missed third dart ("wildcard"). They are the dart's own with
+ * one thing more said, so each counts a little more than what it says it of:
+ * `m7_3`, `m7`, `miss_3`, `miss`, `outside`.
+ */
+function placedTriggers(dart: IThrow | undefined, place: number): IGameTrigger[] {
+  const name = dartName(dart);
+  if (!name) return [];
+  const placed = (token: string, bonus: number, fallback?: IGameTrigger["fallback"]): IGameTrigger =>
+    ({ trigger: `${token}_${place}`, category: TriggerCategory.THROW, level: "INDIVIDUAL_THROW", bonus, place, ...(fallback && { fallback }) });
+  return [ placed(name, 0.5), ...(MISS_BESIDE.test(name) ? [ placed("miss", -1.5, "wildcard") ] : []) ];
 }
 
 /**
@@ -352,8 +402,15 @@ function checkoutScore(match: IMatch, events: readonly IGameEvent[]): number {
  * Whether a Cricket dart counted: it hit one of the game's numbers (those the
  * state keeps marks for — in Hidden Cricket the ones revealed so far) that not
  * everybody had closed before it.
+ *
+ * For a corrected dart the state before does not say what was closed before it:
+ * it has the dart already, under the same id, as it was, and those thrown after
+ * it. The marks the server counts for each dart do, also after a correction.
  */
 function cricketHit(match: IMatch, prev: IMatch | undefined, dart: IThrow | undefined): boolean {
+  const corrected = !!dart && !!prev?.turns?.[0]?.throws?.some(before => before.id === dart.id);
+  if (corrected && typeof dart.marks === "number") return dart.marks > 0;
+
   const name = (dart?.segment?.name ?? "").toLowerCase();
   let number = 0;
   if (name === "bull" || name === "25") number = 25;

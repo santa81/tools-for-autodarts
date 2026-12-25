@@ -2,6 +2,39 @@
 
 All notable changes to this project will be documented in this file.
 
+## [3.7.0] - 2026-12-24
+
+### Added
+
+- **Trigger suggestions** for nearly everything a trigger can be, in the Caller, Sound FX, WLED and Animations. The field knew the named triggers only, such as `gameshot`. Now it also suggests what came with 3.6.0 and the triggers that follow a pattern, each with when it goes off, in English, German and Dutch. See [Triggers](README.md#-triggers)
+  - **After a `+`** it suggests what can be joined: a seat, a name, a game, the winning dart or the winning visit. `gameshot+` goes on with `gameshot+player1`, `gameshot+<your name>`, `gameshot+d20`, `gameshot+x01`, `gameshot+t20_t20_bull` and about 160 more, and `gameshot+alice+` goes on from there
+  - **A seat, a game or a name** leads to the triggers it can be joined to: `player1` to `next_player+player1`, `gameon+player1`, `gameshot+player1` and so on. The words of the lines find them too, such as "seat 1"
+  - **The names** are your own, the last match's, your recent local players' and your saved teams' with their players, then the bots' (`gameshot+bot_level_3`). Any other name is suggested once it is typed
+  - **Darts, totals, ranges, combinations, the Caller's checkout calls and WLED's targets** come as they are typed: `t20_t19_` with every third dart, `100-` with every end, `yr_` with every checkout
+  - Only what can go off in that feature is suggested, and nothing the field already has. The list scrolls, and the arrow keys and Enter pick from it
+  - Checked in Chrome with real key presses, in the dialogs of all four and in all three languages between them, and in German at a phone's size. Checked headless: each of the more than 14,000 triggers the field was brought to suggest for every feature went off in the real trigger code, in a moment made for it. Not yet tried in Firefox or Safari
+- **Triggers for a dart's place in the visit**, for two darts together and for any dart, in the Caller, Sound FX, WLED and Animations. See [Triggers](README.md#-triggers)
+  - **`t20_1`, `t20_2` and `t20_3`** go off for a treble 20 as the first, second or third dart, and play instead of `t20`. Every dart has the three, and `miss_1`, `miss_2` and `miss_3` are for any missed dart in that place. The Caller plays them with *Call Every Dart* off too, so it can have a word about a missed third dart without calling every other. Thanks to [@maflabocok](https://github.com/maflabocok) for the request ([#226](https://github.com/creazy231/tools-for-autodarts/issues/226))
+  - **Two darts together**, such as `s20_s20`, go off as soon as the second one lands. The field took them before, but they never went off unless those two darts won the leg. Thanks to [@princemaxwell](https://github.com/princemaxwell) for the report ([#140](https://github.com/creazy231/tools-for-autodarts/issues/140))
+  - **`%` stands for any dart** in a combination: `%_%_d1` for a visit that ends on double 1, or `%_s16_d8`, or `t20_%_t20`. The more of the darts a combination names, the more it counts, so an exact one still comes first. With *Prefer Combined Throws* the Caller calls the total as well as a combination with a `%`, which doesn't say what the visit scored. Thanks to [@yochillum](https://github.com/yochillum) for the idea ([#165](https://github.com/creazy231/tools-for-autodarts/issues/165))
+  - They join with `+` as the others do (`t20_1+alice`, `gameshot+d20_3`, `%_%_d1+x01`), the trigger field suggests them, and a file called `miss_3.mp3` or `t20_1.gif` gets its trigger from its name
+  - Checked in Chrome: the field with real key presses, in the dialogs of all four, in all three languages between them and in German at a phone's size, and a live X01 match of 21 darts with everything that played recorded. On every dart the Caller, Sound FX and Animations played what they should, and nothing else. Checked headless in the real trigger code: each of the more than 45,000 triggers the field now suggests for every feature goes off in a moment made for it, and all others go off as before. WLED is checked headless only, not on a device. Not yet tried in Firefox or Safari
+- **WLED animation packs** have a *New Year's Eve* pack, for a 32 × 8 matrix (one panel), a 64 × 8 one (two panels side by side) and a 48 × 16 one (three 16 × 16 panels side by side): 26 animations for 31 December in each size, every one filling the whole matrix and looping until the next moment. See [Animation packs](README.md#animation-packs) ([#281](https://github.com/creazy231/tools-for-autodarts/issues/281))
+  - **Its moments**: champagne bubbles through "GAME ON". Between matches rockets go up over a town while the greeting lights up in the sky, or a butler serves dinner and trips over the tiger rug. Three rockets burst into a 180, two glasses clink for 100 to 139, the clock strikes midnight for the bull, a lucky pig ducks a champagne cork for a miss, a squirrel cracks a nut with a firecracker for 45, a 31 is the calendar's last page, and a bust is a dud. T20 keeps the moaning sound's timing, now with a bottle of champagne. A won leg is counted down from 3, with fireworks until the next one, and a tower of glasses fills up for a won match
+  - **Every other moment** plays a standard animation of the same size, looping as well, so nothing goes dark: 43 effects in 64 × 8 and 48 × 16 and 45 in 32 × 8, each with its **Plays at least** except the resting loops
+  - Checked in Chromium, with a stand-in for the WLED in each of the three sizes: a single animation and then the whole pack added beside presets of the user's own, which stayed as they were, and the tab in all three languages and in German at a phone's size. Checked headless: all packs of a size added to one WLED in every order, each with all its presets intact. Not yet checked on a WLED, nor in Firefox or Safari
+
+### Fixed
+
+- **Correcting a dart** calls that dart and the visit's new total. With `T20 S20 S5` thrown and the second dart corrected to a single 1, the Caller says "1", "66", after Quick Correction as after autodarts' own correction. Before, it said "5", "66": the visit's last dart again, which nobody had corrected. Sound FX, WLED and Animations go by the corrected dart now as well
+  - **Several darts corrected in one go**, as autodarts' own correction can, are each called in the order they were thrown, then the new total
+  - **A correction that makes the visit a bust** is called as one. When the bust left fewer darts in the visit, nothing was called at all. A win that came about that way was called, but not with its darts, as in `gameshot+d20`
+  - **In Cricket**, `cricket_hit` and `cricket_miss` go by whether the corrected dart counted
+  - Checked in Chrome, in X01 matches of our own with everything that played recorded: a dart corrected with Quick Correction, once while the old visit was still being called, with *Call Every Dart* on and off, and with autodarts' own correction two darts in one go, a bust, the bust corrected away and a win. Checked headless in the real trigger code: Cricket, WLED, and that everything but a correction goes off as before. Not yet tried in Firefox or Safari
+  - Thanks to [@ByteCraftServices](https://github.com/ByteCraftServices) for the report ([#130](https://github.com/creazy231/tools-for-autodarts/issues/130))
+- **Animations** keep `cricket_hit`, `cricket_miss`, `partner_rule`, `killer_became_killer`, `killer_killed` and `range_100_180`, on their own and in a `+` trigger such as `cricket_hit+alice`. 3.6.0 brought most of them to Animations, but the field called them unknown, and saving dropped them. A GIF uploaded under such a name gets its trigger now as well
+  - Checked in Chrome: the Animations' field takes them, alone and joined. Checked headless against 3.6.0's own code, which dropped every one of them
+
 ## [3.6.0] - 2026-12-15
 
 ### Added

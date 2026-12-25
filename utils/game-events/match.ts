@@ -45,8 +45,8 @@ const PART_PRIORITY_SHARE = 1 / 100;
 /** All a `+` item's other parts add together, short of the next level up. */
 const MAX_JOINED_BONUS = LEVEL_STEP - 1;
 
-/** The fallbacks that are a visit's darts spelled another way, which may be parts of a `+` item. */
-const SPELLINGS: ReadonlySet<FallbackKind> = new Set([ "missWildcard" ]);
+/** The fallbacks that are a visit's darts, or one in its place, spelled another way, which may be parts of a `+` item. */
+const SPELLINGS: ReadonlySet<FallbackKind> = new Set([ "wildcard" ]);
 
 export interface MatchableItem {
   enabled?: boolean;
@@ -179,9 +179,9 @@ export function rankItems<T extends MatchableItem>(all: readonly T[] | undefined
 
   // `+` items are made of a feature's own triggers and of the update's context,
   // and may name triggers of a kind it does not take beside one it does.
-  // Of the fallbacks, only the other spellings of a visit's darts take part
-  // (`t20_miss_d20+alice`): the rest stand in for a dart
-  // with nothing of its own, and `gameshot+outside` would fit any miss.
+  // Of the fallbacks, only the other spellings of darts in their places take
+  // part (`t20_miss_d20+alice`, `%_%_d1+x01`, `miss_3+alice`): the rest stand
+  // in for a dart with nothing of its own, and `gameshot+outside` would fit any miss.
   const context = new Map((options.context ?? []).map((token, index) => [ token, index ] as const));
   const own = new Map<string, IRankedTrigger>();
   for (const trigger of triggers) {
@@ -227,12 +227,19 @@ export function pickBest<T extends MatchableItem>(items: readonly T[] | undefine
   return best(rankItems(items, triggers, options));
 }
 
+/** The best of a category's matches; of its darts, when a correction changed several, the best for each, in the order they were thrown. */
+function bestOfEachDart<T>(matches: readonly TriggerMatch<T>[]): TriggerMatch<T>[] {
+  const darts = [ ...new Set(matches.map(match => match.trigger.dart ?? 0)) ].sort((a, b) => a - b);
+  return darts.map(dart => best(matches.filter(match => (match.trigger.dart ?? 0) === dart))!);
+}
+
 /** What a win or a bust takes the place of: the dart, the visit's total and its darts together. */
 const REPLACED_BY_OUTCOME: ReadonlySet<TriggerCategory> = new Set([ TriggerCategory.THROW, TriggerCategory.TOTAL, TriggerCategory.COMBO ]);
 
 /**
  * What the Caller and Sound FX play: the best of each category — one name, one
  * dart, one total — in the order of their scores, which is the order they play in.
+ * When a correction changed several darts, it is one for each of them.
  * A win or a bust is played in place of the dart, the total and the combination,
  * and takes their place in a library with nothing for it as well: the busting
  * dart is not called as if it had scored.
@@ -242,9 +249,11 @@ export function pickPerCategory<T extends MatchableItem>(items: readonly T[] | u
   for (const match of rankItems(items, triggers, options)) {
     byCategory.set(match.category, [ ...(byCategory.get(match.category) ?? []), match ]);
   }
+  const score = (picks: readonly TriggerMatch<T>[]) => Math.max(...picks.map(pick => pick.score));
   const picks = [ ...byCategory.values() ]
-    .map(matches => best(matches)!)
-    .sort((a, b) => b.score - a.score);
+    .map(matches => bestOfEachDart(matches))
+    .sort((a, b) => score(b) - score(a))
+    .flat();
   const outcome = triggers.some(trigger => trigger.category === TriggerCategory.OUTCOME && !trigger.partOnly);
   return outcome ? picks.filter(pick => !REPLACED_BY_OUTCOME.has(pick.category)) : picks;
 }
