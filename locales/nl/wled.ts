@@ -15,6 +15,13 @@ export default {
     deviceWarn: "even controleren",
   },
   device: {
+    // Which of the strip's segments the effects play on: WLED's own word for a part of the LEDs.
+    segments: {
+      label: "Segmenten",
+      unnamed: "Segment {n}",
+      hintPicked: "Effecten spelen alleen op de segmenten die hier zijn aangevinkt, de andere blijven zoals ze zijn. Dat geldt niet voor WLED-presets en voor effecten waarvan de link of JSON zelf segmenten noemt.",
+      hintNone: "Geen aangevinkt: effecten spelen op de segmenten die in je WLED zijn aangevinkt.",
+    },
     intro: "Typ het adres één keer: nieuwe effecten, de starterset en de animatiepakketten gebruiken het.",
     label: "Adres",
     // The same word as the English and a word of the language, as the effect dialog's Test.

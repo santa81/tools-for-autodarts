@@ -28,6 +28,13 @@ export default {
    * `address`, `from` and `to` are addresses as people type them, such as 192.168.0.69.
    */
   device: {
+    // Which of the strip's segments the effects play on: WLED's own word for a part of the LEDs.
+    segments: {
+      label: "Segments",
+      unnamed: "Segment {n}",
+      hintPicked: "Effects play on the segments checked here only. The others stay as they are. Effects on a WLED preset, and ones whose link or JSON names its own segments, are not held to it.",
+      hintNone: "None checked: effects play on the segments checked in your WLED.",
+    },
     intro: "Type its address once: new effects, the starter set and the animation packs use it.",
     label: "Address",
     /** The button beside the field: the lights flash for a moment, then show what they showed. */

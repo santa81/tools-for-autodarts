@@ -362,6 +362,13 @@ export interface IConfig {
      * was the option.
      */
     brightness?: number;
+    /**
+     * The segments the effects are kept to, by WLED's ids, and the origin of the
+     * WLED they were picked on: an effect sent to another one isn't held to
+     * them. Absent, WLED plays an effect on the segments selected in its own
+     * page, as before there was the option.
+     */
+    segments?: { device: string; ids: number[] };
   };
   gotcha: {
     enabled: boolean;

@@ -1086,7 +1086,7 @@ async function testDraft() {
  * permission. Its `{player}` is the account signed in, as on their own turn, or "Player" signed out.
  */
 async function tryAndTell(effect: IWled) {
-  const outcome = await tryEffect(effect, tokenAccount(await getAuthToken())?.name ?? t("wled.samplePlayer"), config.value?.wledFx.brightness);
+  const outcome = await tryEffect(effect, tokenAccount(await getAuthToken())?.name ?? t("wled.samplePlayer"), config.value?.wledFx);
   if (outcome.ok) return;
   if (await localNetworkPermission() === "denied") showNotification(t("wled.notifications.notSentBlocked"), "error");
   else showNotification(t("wled.notifications.notSent"), "error");
