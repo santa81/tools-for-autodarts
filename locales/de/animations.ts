@@ -57,6 +57,10 @@ export default {
       label: "Von einem Link hinzufügen",
       hint: "Ein GIF aus dem Web, z. B. von Tenor oder Giphy",
     },
+    list: {
+      label: "Liste mit Links einfügen",
+      hint: "Mehrere GIFs aus dem Web auf einmal",
+    },
   },
   menu: {
     sort: {
@@ -97,6 +101,14 @@ export default {
   triggerUnknown: "Animationen kennen diesen Trigger nicht.",
   upload: {
     namesHint: "Eine Datei namens 180.gif wird bei 180 abgespielt. Mehrere verbindest du mit einem +, wie in 180+t20.gif. Ein Name, der kein Trigger ist, ergibt keinen.",
+  },
+  linkList: {
+    label: "Links, einer pro Zeile",
+    hint: "Zuerst die Trigger, dann der Link und, wenn du magst, die Anzeigedauer in Sekunden.",
+    unread: "In diesen Zeilen fehlt ein Link: {lines}",
+    found: { one: "{count} GIF zum Hinzufügen", other: "{count} GIFs zum Hinzufügen" },
+    badTrigger: "Kein Trigger oder einer, den Animationen nicht kennen.",
+    known: "Schon in diesem Set.",
   },
   deleteAll: {
     title: { one: "Die Animation löschen?", other: "Alle {count} Animationen löschen?" },

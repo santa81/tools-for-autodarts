@@ -66,6 +66,10 @@ export default {
       label: "Add from a link",
       hint: "A GIF on the web, e.g. from Tenor or Giphy",
     },
+    list: {
+      label: "Add a list of links",
+      hint: "Several GIFs from the web at once",
+    },
   },
   /** The list's menu. Its button and its Delete all are library.moreActions, library.more and library.deleteAllMenu. */
   menu: {
@@ -116,6 +120,15 @@ export default {
   upload: {
     /** The two example file names and the `+` are what a person types, so they stay as they are in every language. */
     namesHint: "A file named 180.gif plays on 180. Join several with a +, as in 180+t20.gif. A name that isn't a trigger gives none.",
+  },
+  linkList: {
+    label: "Links, one per line",
+    hint: "First the triggers, then the link, and if you like how many seconds it stays up.",
+    /** `lines` are the numbers of the lines, joined with commas. */
+    unread: "Can't find a link in these lines: {lines}",
+    found: { one: "{count} GIF to add", other: "{count} GIFs to add" },
+    badTrigger: "No trigger, or one that animations don't know.",
+    known: "Already in this set.",
   },
   deleteAll: {
     /** The dialog's heading. The menu item and the confirm button are library.deleteAllMenu and library.deleteAll. */

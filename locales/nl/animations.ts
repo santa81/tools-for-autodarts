@@ -56,6 +56,10 @@ export default {
       label: "Toevoegen via een link",
       hint: "Een GIF van het web, bijv. van Tenor of Giphy",
     },
+    list: {
+      label: "Lijst met links toevoegen",
+      hint: "Meerdere GIF's van het web tegelijk",
+    },
   },
   menu: {
     sort: {
@@ -94,6 +98,14 @@ export default {
   triggerUnknown: "Animaties kennen deze trigger niet.",
   upload: {
     namesHint: "Een bestand met de naam 180.gif wordt afgespeeld bij 180. Combineer er meerdere met een +, zoals in 180+t20.gif. Een naam die geen trigger is, geeft er geen.",
+  },
+  linkList: {
+    label: "Links, één per regel",
+    hint: "Eerst de triggers, dan de link en, als je wilt, hoeveel seconden hij blijft staan.",
+    unread: "In deze regels staat geen link: {lines}",
+    found: { one: "{count} GIF om toe te voegen", other: "{count} GIF's om toe te voegen" },
+    badTrigger: "Geen trigger, of een die animaties niet kennen.",
+    known: "Zit al in deze set.",
   },
   deleteAll: {
     title: { one: "De animatie verwijderen?", other: "Alle {count} animaties verwijderen?" },

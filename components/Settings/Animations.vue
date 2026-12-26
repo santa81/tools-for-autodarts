@@ -252,6 +252,8 @@
       :title="t('animations.add.upload.label')"
     />
 
+    <LinkListDialog @close="closeLinkListModal" @save="addLinks" :existing="animations.map(animation => animation.url)" :show="showLinkListModal" />
+
     <AppModal @close="closeDeleteAllModal" :show="showDeleteAllModal" :title="t('animations.deleteAll.title', { count: animations.length })" ghost-close size="sm">
       <p class="text-sm text-[var(--ad-text-muted)]">
         {{ t("animations.deleteAll.body") }}
@@ -324,11 +326,13 @@ import OptionRow from "./Library/OptionRow.vue";
 import PriorityOrderField from "./Library/PriorityOrderField.vue";
 import TriggerChips from "./Library/TriggerChips.vue";
 import TriggerField from "./Library/TriggerField.vue";
+import LinkListDialog from "./Animations/LinkListDialog.vue";
 import UploadDialog from "./Library/UploadDialog.vue";
 import { stableKey } from "./Library/stable-key";
 import LibrarySets from "./Library/LibrarySets.vue";
 
 import type { ComponentPublicInstance } from "vue";
+import type { AnimationLink } from "@/utils/animation-links";
 import type { MessageKey } from "@/utils/i18n";
 import type { LibraryEntry } from "@/utils/library-search";
 
@@ -398,6 +402,7 @@ const visibleAnimations = ref<Set<string>>(new Set());
 
 // GIF upload modal state
 const showGifUploadModal = ref(false);
+const showLinkListModal = ref(false);
 const isGifProcessing = ref(false);
 
 // Delete All Modal state
@@ -476,6 +481,7 @@ const ownLengthLabels = computed(() => animations.value.map((animation) => {
 const addActions = computed(() => [
   { label: t("animations.add.upload.label"), hint: t("animations.add.upload.hint"), icon: "icon-[material-symbols--upload-rounded]", action: openGifUploadModal },
   { label: t("animations.add.link.label"), hint: t("animations.add.link.hint"), icon: "icon-[material-symbols--link-rounded]", action: openAddAnimationModal },
+  { label: t("animations.add.list.label"), hint: t("animations.add.list.hint"), icon: "icon-[material-symbols--playlist-add-rounded]", action: openLinkListModal },
 ]);
 
 const moreActions = computed(() => [
@@ -739,6 +745,23 @@ function closeGifUploadModal() {
   showGifUploadModal.value = false;
 }
 
+function openLinkListModal() {
+  showLinkListModal.value = true;
+}
+
+function closeLinkListModal() {
+  showLinkListModal.value = false;
+}
+
+function addLinks(links: AnimationLink[]) {
+  if (!config.value || !links.length || !showLinkListModal.value) return;
+
+  // Added to the set being viewed, in the order of the list
+  animations.value.unshift(...links.map(link => ({ ...link, enabled: true })));
+  closeLinkListModal();
+  showNotification(t("animations.notifications.added", { count: links.length }), "success");
+}
+
 function extractTriggersFromGifFilename(filename: string): string[] {
   const nameWithoutExt = filename.substring(0, filename.lastIndexOf(".")).trim();
   const { validTriggers } = validateAnimationTriggers(nameWithoutExt.split("+"));
@@ -832,9 +855,10 @@ async function deleteAllAnimations() {
  * use. Says whether one was open, so useLibrarySets can say why.
  */
 function closeDialogs(): boolean {
-  const open = showAnimationModal.value || showGifUploadModal.value || showDeleteAllModal.value;
+  const open = showAnimationModal.value || showGifUploadModal.value || showLinkListModal.value || showDeleteAllModal.value;
   if (showAnimationModal.value) closeAnimationModal();
   if (showGifUploadModal.value) closeGifUploadModal();
+  if (showLinkListModal.value) closeLinkListModal();
   if (showDeleteAllModal.value) closeDeleteAllModal();
   return open;
 }
