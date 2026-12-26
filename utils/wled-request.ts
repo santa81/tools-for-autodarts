@@ -87,17 +87,30 @@ export function wledBrightness(percent: unknown): number | undefined {
 }
 
 /**
- * A JSON API body with the brightness `bri` set, over any the effect has.
- * A body that isn't a JSON object, such as an array of states, goes as it is.
+ * A JSON API body with the brightness `bri` on the segments it is about, in
+ * place of any brightness the effect has: those it names, or with a `seg`
+ * without `id` (or none at all) the ones selected in WLED. WLED's master
+ * brightness, the state's own `bri`, would dim the rest of the strip as well,
+ * such as a ring of light the user keeps out of the effects. A body that starts
+ * a preset or a playlist gets the master brightness all the same, as the preset
+ * brings segments of its own. One that isn't a JSON object, such as an array of
+ * states, goes as it is.
  */
 function withBrightness(body: string, bri: number): string {
   try {
     const state = JSON.parse(body);
-    if (!state || typeof state !== "object" || Array.isArray(state)) return body;
-    return JSON.stringify({ ...state, bri });
+    if (!isRecord(state)) return body;
+    if ("ps" in state || "playlist" in state || "win" in state) return JSON.stringify({ ...state, bri });
+    const { bri: _master, seg, ...rest } = state;
+    const lit = (segment: unknown) => (isRecord(segment) && segment.stop !== 0 ? { ...segment, bri } : segment);
+    return JSON.stringify({ ...rest, seg: Array.isArray(seg) ? seg.map(lit) : lit(seg ?? {}) });
   } catch {
     return body;
   }
+}
+
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return !!value && typeof value === "object" && !Array.isArray(value);
 }
 
 /**
