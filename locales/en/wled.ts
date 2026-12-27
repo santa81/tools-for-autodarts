@@ -241,6 +241,7 @@ export default {
       duration: "Line \"{line}\": a duration is written d: and a number of seconds, such as d:5",
       /** A length is how long an effect plays at least, one run of its animation (dialog.length). */
       length: "Line \"{line}\": a length is written l: and a number of seconds, such as l:3.1",
+      brightness: "Line \"{line}\": a brightness is written b: and a whole percentage up to 100, such as b:40",
     },
     imported: { one: "{count} effect imported", other: "{count} effects imported" },
   },

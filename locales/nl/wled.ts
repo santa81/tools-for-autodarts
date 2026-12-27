@@ -182,6 +182,7 @@ export default {
       url: "Regel '{line}': de URL moet met http:// of https:// beginnen",
       duration: "Regel '{line}': een duur schrijf je als d: gevolgd door het aantal seconden, bijvoorbeeld d:5",
       length: "Regel '{line}': een lengte schrijf je als l: gevolgd door het aantal seconden, bijvoorbeeld l:3.1",
+      brightness: "Regel '{line}': een helderheid schrijf je als b: gevolgd door hele procenten tot 100, bijvoorbeeld b:40",
     },
     imported: { one: "{count} effect geïmporteerd", other: "{count} effecten geïmporteerd" },
   },

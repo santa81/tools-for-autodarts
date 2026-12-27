@@ -183,6 +183,7 @@ export default {
       url: "Zeile „{line}“: Die URL muss mit http:// oder https:// beginnen",
       duration: "Zeile „{line}“: Eine Dauer schreibst du als d: gefolgt von den Sekunden, zum Beispiel d:5",
       length: "Zeile „{line}“: Eine Länge schreibst du als l: gefolgt von den Sekunden, zum Beispiel l:3.1",
+      brightness: "Zeile „{line}“: Eine Helligkeit schreibst du als b: gefolgt von ganzen Prozent bis 100, zum Beispiel b:40",
     },
     imported: { one: "{count} Effekt importiert", other: "{count} Effekte importiert" },
   },

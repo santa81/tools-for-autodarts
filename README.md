@@ -730,7 +730,7 @@ WLED is a popular open-source firmware for controlling addressable LED strips (W
 - **Effect sets**: Keep more than one list of effects, such as one for Halloween or a birthday, and choose which one plays. See [Effect sets](#effect-sets)
 - **Animation packs**: Ready-made animations for LED matrices, put on your WLED as presets: a whole pack as an effect set of its own, or single animations into the set you're editing. They have a tab of their own, **Animation packs**. See [Animation packs](#animation-packs)
 - **Previews**: Each effect that plays a preset shows it the way your lights do, drawn from your own WLED. See [Previews](#previews)
-- **CSV Import**: Bulk import effects using CSV format: `[name];[type];[url];[trigger1];[trigger2]...`, with `d:[seconds]` among the triggers for a duration and `l:[seconds]` for how long it plays at least, see [CSV Import Format](#csv-import-format)
+- **CSV Import**: Bulk import effects using CSV format: `[name];[type];[url];[trigger1];[trigger2]...`, with `d:[seconds]` among the triggers for a duration `l:[seconds]` for how long it plays at least and `b:[percent]` for its brightness, see [CSV Import Format](#csv-import-format)
 - **Drag & Drop**: Reorder effects by dragging them by their handle, while no search or filter narrows the list
 - **URL Validation**: A URL must start with `http://` or `https://`. Plain `http://` is what a WLED device on your own network speaks, and it is accepted — the settings page only warns that a browser may treat it as mixed content
 
@@ -871,7 +871,9 @@ A field `l:<seconds>` sets how long the effect **Plays at least**, one run of it
 AD W XMAS 180;PRESET;http://192.168.0.69;6;180;t20_t20_t20;l:3.1
 ```
 
-Triggers are stored in lower case, as the effect dialog stores them, so a line typed with `Gameon` plays. A `PRESET` or `API` line that ends before its preset or JSON, and a duration or a length that isn't a number of seconds, or comes twice, are refused.
+A field `b:<percent>` sets the effect's own **Brightness**, a whole number up to 100: `b:40`, and `b:0` sets none, so *Brightness in the game* counts. A `URL` effect is sent as typed and ignores it.
+
+Triggers are stored in lower case, as the effect dialog stores them, so a line typed with `Gameon` plays. A `PRESET` or `API` line that ends before its preset or JSON, and a duration, a length or a brightness that isn't such a number, or comes twice, are refused.
 
 #### Your board and the others
 In an online match both screens show every throw, so your lights would celebrate your opponent's 180 as well. Give an effect the trigger `other`, and it plays instead while anybody outside your room is up; your own throws keep their effects. There is nothing to enter: WLED works out who throws in your room the way **Quiet Own Darts** and Sound FX's `opponent_throw` do.

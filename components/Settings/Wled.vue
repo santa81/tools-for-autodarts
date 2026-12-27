@@ -629,9 +629,9 @@ const csvData = ref("");
 const csvError = ref<{ key: MessageKey; params: Params } | null>(null);
 // The form of a line as it is typed: its type names are what a line is read by, so it is the same in every language.
 const csvImportPlaceholder = ref(
-  "[name];URL;[url];[trigger][;[trigger]...][;d:[seconds]][;l:[seconds]]\n"
-  + "[name];PRESET;[url];[preset_id];[trigger][;[trigger]...][;d:[seconds]][;l:[seconds]]\n"
-  + "[name];API;[api_url];[json];[trigger][;[trigger]...][;d:[seconds]][;l:[seconds]]",
+  "[name];URL;[url];[trigger][;[trigger]...][;d:[seconds]][;l:[seconds]][;b:[percent]]\n"
+  + "[name];PRESET;[url];[preset_id];[trigger][;[trigger]...][;d:[seconds]][;l:[seconds]][;b:[percent]]\n"
+  + "[name];API;[api_url];[json];[trigger][;[trigger]...][;d:[seconds]][;l:[seconds]][;b:[percent]]",
 );
 
 // Delete all modal
